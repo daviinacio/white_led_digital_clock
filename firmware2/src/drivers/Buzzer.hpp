@@ -9,20 +9,46 @@ protected:
 
   volatile uint16_t phase[BZ_MAX_VOICES];
   volatile uint16_t step[BZ_MAX_VOICES];
+  bool running = false;
 
   void setup_timer1(){
     cli();
 
-    // Fast PWM 8-bit, OC1A enabled
-    TCCR1A = (1 << WGM10) | (1 << COM1A1);
+    // Fast PWM 8-bit, OC1A disconnected until a voice starts (see start())
+    TCCR1A = (1 << WGM10);
     TCCR1B = (1 << WGM12) | (1 << CS10);
 
-    OCR1A = 127;
+    OCR1A = 0;
 
-    // 31.25 kHz interrupt
-    TIMSK1 = (1 << OCIE1A);
+    // Interrupt stays off while silent
+    TIMSK1 = 0;
 
     sei();
+  }
+
+  // Timer1 only runs while some voice is playing: when silent, it would otherwise
+  // keep firing the sample interrupt and pulsing the pin for nothing.
+  void start(){
+    if(running) return;
+    running = true;
+    TCCR1A |= (1 << COM1A1);    // connect the PWM to the pin
+    TIMSK1 |= (1 << OCIE1A);    // sample interrupt
+  }
+
+  void stop(){
+    if(!running) return;
+    running = false;
+    TIMSK1 &= ~(1 << OCIE1A);
+    TCCR1A &= ~(1 << COM1A1);   // the pin falls back to PORTB...
+    PORTB &= ~(1 << BZ_PIN);    // ...which is held LOW
+    OCR1A = 0;
+  }
+
+  // Start or stop Timer1 depending on whether any voice is still sounding
+  void update_running(){
+    for (uint8_t i = 0; i < BZ_MAX_VOICES; i++)
+      if(step[i] != 0){ start(); return; }
+    stop();
   }
   
   uint16_t calc_freq_to_step(float frequency){
@@ -50,6 +76,7 @@ public:
     // Serial.println(";");
 
     step[voice] = calc_freq_to_step(frequency_hz);
+    update_running();
   }
 
   void mute(){
@@ -60,6 +87,7 @@ public:
   void mute(uint8_t voice){
     step[voice] = 0;
     phase[voice] = 0;
+    update_running();
   }
 
   void run(){

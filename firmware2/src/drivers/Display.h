@@ -30,6 +30,11 @@
 #define DISP_DEFAULT_SCROLL_INTERVAL 150
 #define DISP_DEFAULT_FRACTION_DIGITS 2
 
+// Multiplexing on Timer2 (CTC, prescaler 64 -> 250 kHz ticks):
+// compare A switches to the next digit every DISP_MUX_TICKS (1 ms -> 250 Hz per digit),
+// compare B blanks the segments after an on-time proportional to the brightness.
+#define DISP_MUX_TICKS 250
+
 #define GET_DIGIT_PIN_BIT(index) ({ const uint8_t map[DISP_LENGTH] = { PB2, PB3, PB4, PB5 }; map[index]; })
 
 
@@ -108,8 +113,10 @@ protected:
   
 
   byte content [DISP_LENGTH];
-  unsigned short multiplex_count = 0;
-  unsigned short multiplex_digit = 0;
+  unsigned short multiplex_digit = 0;   // only touched by the Timer2 ISR
+
+  // Pushes the current brightness to Timer2's compare B (segments-off point)
+  void apply_brightness();
   
   bool time_separator = false;
   unsigned short decimal_position = 0;
@@ -123,6 +130,7 @@ public:
   DisplayDriver();
   void begin();
   void run_multiplex();
+  void multiplex_off();
 
   void setBrightness(unsigned short _brightness);
   unsigned short getBrightness();

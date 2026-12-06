@@ -51,8 +51,10 @@ void DisplayDriver::run(){
 }
 
 bool DisplayDriver::shouldRun(unsigned long time){
-  if(brightness.shouldRun(time))
+  if(brightness.shouldRun(time)){
     brightness.run();
+    apply_brightness();
+  }
   return Thread::shouldRun(time);
 }
 
@@ -254,6 +256,16 @@ void DisplayDriver::setBrightness(unsigned short _brightness){
   brightness.enabled = false;
   range(_brightness, DISP_BR_MIN, DISP_BR_MAX);
   brightness.set(_brightness);
+  apply_brightness();
+}
+
+void DisplayDriver::apply_brightness(){
+  // Same duty per brightness level as before: on-time = brightness/DISP_BR_MAX of each digit slot
+  uint16_t on_ticks = (uint16_t) brightness.value() * DISP_MUX_TICKS / DISP_BR_MAX;
+  if(on_ticks < 1) on_ticks = 1;
+
+  // At full brightness compare B is set past TOP, so it never fires and the digit stays lit
+  OCR2B = on_ticks >= DISP_MUX_TICKS ? 0xff : (uint8_t) on_ticks;
 }
 
 void DisplayDriver::autoBrightness(){
@@ -309,21 +321,22 @@ void DisplayDriver::begin(){
   TCCR2A = 0x00;
   TCCR2A |= (1 << WGM21);
 
-  // Set CS21 bit for 8 pre-scaler
+  // Set CS22 bit for 64 pre-scaler (250 kHz ticks)
   TCCR2B = 0x00;
-  TCCR2B |= (1 << CS21);
+  TCCR2B |= (1 << CS22);
 
   // Initialize Registers
   TCNT2  = 0;
 
-  OCR2A = 100;
+  OCR2A = DISP_MUX_TICKS - 1;   // next digit every 1 ms
+  apply_brightness();           // OCR2B: segments-off point
 
   disable(false);
 }
 
 void DisplayDriver::enable(){
   if(WLDC_DISPLAY_DEBUG_MODE) return;
-  TIMSK2 |= (1 << OCIE2A); // enable timer compare interrupt
+  TIMSK2 |= (1 << OCIE2A) | (1 << OCIE2B); // enable timer compare interrupts
 }
 
 void DisplayDriver::disable(){
@@ -331,47 +344,48 @@ void DisplayDriver::disable(){
 }
 
 void DisplayDriver::disable(bool clean){
-  TIMSK2 &= ~(1 << OCIE2A);                 // disable timer compare interrupt
+  TIMSK2 &= ~((1 << OCIE2A) | (1 << OCIE2B)); // disable timer compare interrupts
   if(clean)
     WLDC_DISPLAY_SEGMENT_PORT = 0x00;         // Clean display pins
 }
 
+// Compare A: light up the next digit
 void DisplayDriver::run_multiplex(){
-  // Clean display
-  WLDC_DISPLAY_SEGMENT_PORT = 0x00;         // Sets all PortD pins to LOW
-
-  // Brightness control
-  if(((short) (multiplex_count/DISP_LENGTH)) < brightness.value()){
-    WLDC_DISPLAY_DIGIT_PORT |= 0b00111100;  // Puts pins PB2, PB3, PB4, PB5 to HIGH
-    WLDC_DISPLAY_DIGIT_PORT ^= 0b00111100;  // Toggle pins PB2, PB3, PB4, PB5 to LOW
-  
-    // Active the current digit of display
-    WLDC_DISPLAY_DIGIT_PORT ^= (1 << GET_DIGIT_PIN_BIT(multiplex_digit));   // Toggle the current digit pin to HIGH
-  
-    // Set display content
-    WLDC_DISPLAY_SEGMENT_PORT ^= content[multiplex_digit];                  // Sets the display content and uses ^= to invert the bits
-                                            // (the display actives with LOW state)
-    
-    // Set time marker
-    if(time_separator && multiplex_digit == DISP_LENGTH -1)
-      WLDC_DISPLAY_SEGMENT_PORT ^= (1 << 0);
-
-    // Set decimal position
-    if(decimal_position == multiplex_digit + 1 && decimal_position <= 3) {
-      WLDC_DISPLAY_SEGMENT_PORT ^= (1 << 0);
-    }
-  }
-
-  // Increment the current digit register
+  // Next digit
   multiplex_digit++;
-  multiplex_digit %= DISP_LENGTH;
+  if(multiplex_digit >= DISP_LENGTH) multiplex_digit = 0;
 
-  // Increment the brightness loop counter
-  multiplex_count++;
-  multiplex_count %= DISP_BR_MAX * DISP_LENGTH;
+  // Segments are active HIGH (bit 7 = A ... bit 0 = DP)
+  byte segments = content[multiplex_digit];
+
+  // Time marker
+  if(time_separator && multiplex_digit == DISP_LENGTH -1)
+    segments ^= (1 << 0);
+
+  // Decimal position
+  if(decimal_position == multiplex_digit + 1 && decimal_position <= 3)
+    segments ^= (1 << 0);
+
+  // Blank before switching digits so the previous content doesn't ghost
+  // (already blank unless at full brightness, when compare B never fires)
+  WLDC_DISPLAY_SEGMENT_PORT = 0x00;
+
+  // Select only the current digit (PB2, PB3, PB4, PB5; active HIGH)
+  WLDC_DISPLAY_DIGIT_PORT = (WLDC_DISPLAY_DIGIT_PORT & ~0b00111100) | (1 << GET_DIGIT_PIN_BIT(multiplex_digit));
+
+  WLDC_DISPLAY_SEGMENT_PORT = segments;
 }
 
-// TIMER2 Interrupt
+// Compare B: end of the on-time for this digit (brightness)
+void DisplayDriver::multiplex_off(){
+  WLDC_DISPLAY_SEGMENT_PORT = 0x00;
+}
+
+// TIMER2 Interrupts
 ISR(TIMER2_COMPA_vect){
   display.run_multiplex();
+}
+
+ISR(TIMER2_COMPB_vect){
+  display.multiplex_off();
 }
