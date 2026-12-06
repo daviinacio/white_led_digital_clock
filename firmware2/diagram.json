@@ -53,7 +53,7 @@
       "type": "wokwi-buzzer",
       "id": "bz",
       "top": 40,
-      "left": 420,
+      "left": 500,
       "attrs": {
         "volume": "0.2",
         "mode": "accurate"
@@ -143,49 +143,82 @@
       "uno:7",
       "disp:A",
       "orange",
-      []
+      [
+        "v-32",
+        "h46.8",
+        "*",
+        "h140.1",
+        "v-20"
+      ]
     ],
     [
       "uno:6",
       "disp:B",
       "orange",
-      []
+      [
+        "v-20",
+        "h21.3",
+        "*",
+        "h85.7",
+        "v-8"
+      ]
     ],
     [
       "uno:5",
       "disp:C",
       "orange",
-      []
+      [
+        "*",
+        "v20"
+      ]
     ],
     [
       "uno:4",
       "disp:D",
       "orange",
-      []
+      [
+        "*",
+        "v20"
+      ]
     ],
     [
       "uno:3",
       "disp:E",
       "orange",
-      []
+      [
+        "*",
+        "v20"
+      ]
     ],
     [
       "uno:2",
       "disp:F",
       "orange",
-      []
+      [
+        "v-26",
+        "h-8.7",
+        "*",
+        "h122.5",
+        "v-14"
+      ]
     ],
     [
       "uno:1",
       "disp:G",
       "orange",
-      []
+      [
+        "*",
+        "v20"
+      ]
     ],
     [
       "uno:0",
       "disp:DP",
       "orange",
-      []
+      [
+        "*",
+        "v20"
+      ]
     ],
     [
       "uno:10",
@@ -215,25 +248,40 @@
       "not1:OUT",
       "disp:DIG1",
       "violet",
-      []
+      [
+        "*",
+        "h363.9",
+        "v-38"
+      ]
     ],
     [
       "not2:OUT",
       "disp:DIG2",
       "violet",
-      []
+      [
+        "*",
+        "h325.1",
+        "v-32"
+      ]
     ],
     [
       "not3:OUT",
       "disp:DIG3",
       "violet",
-      []
+      [
+        "*",
+        "h305.5",
+        "v-26"
+      ]
     ],
     [
       "not4:OUT",
       "disp:DIG4",
       "violet",
-      []
+      [
+        "*",
+        "v20"
+      ]
     ],
     [
       "bz:1",
