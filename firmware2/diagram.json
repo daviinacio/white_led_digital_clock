@@ -1,0 +1,369 @@
+{
+  "version": 1,
+  "author": "White LED Digital Clock",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 200,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-7segment",
+      "id": "disp",
+      "top": -120,
+      "left": 20,
+      "attrs": {
+        "digits": "4",
+        "common": "cathode",
+        "color": "white"
+      }
+    },
+    {
+      "type": "wokwi-gate-not",
+      "id": "not1",
+      "top": 40,
+      "left": 300,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-gate-not",
+      "id": "not2",
+      "top": 80,
+      "left": 300,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-gate-not",
+      "id": "not3",
+      "top": 120,
+      "left": 300,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-gate-not",
+      "id": "not4",
+      "top": 160,
+      "left": 300,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "bz",
+      "top": 40,
+      "left": 420,
+      "attrs": {
+        "volume": "0.2",
+        "mode": "accurate"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "ldr",
+      "top": 480,
+      "left": -160,
+      "attrs": {
+        "value": "1023"
+      }
+    },
+    {
+      "type": "wokwi-ds1307",
+      "id": "rtc",
+      "top": 480,
+      "left": 380,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_home",
+      "top": 660,
+      "left": 160,
+      "attrs": {
+        "color": "red",
+        "label": "HOME",
+        "key": "h"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_left",
+      "top": 660,
+      "left": -40,
+      "attrs": {
+        "color": "blue",
+        "label": "FUNC LEFT",
+        "key": "ArrowLeft"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_right",
+      "top": 660,
+      "left": 60,
+      "attrs": {
+        "color": "blue",
+        "label": "FUNC RIGHT",
+        "key": "ArrowRight"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_down",
+      "top": 660,
+      "left": 260,
+      "attrs": {
+        "color": "green",
+        "label": "VALUE DOWN",
+        "key": "ArrowDown"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_up",
+      "top": 660,
+      "left": 360,
+      "attrs": {
+        "color": "green",
+        "label": "VALUE UP",
+        "key": "ArrowUp"
+      }
+    },
+    {
+      "type": "chip-analog-panel",
+      "id": "panel",
+      "top": 780,
+      "left": 130,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    [
+      "uno:7",
+      "disp:A",
+      "orange",
+      []
+    ],
+    [
+      "uno:6",
+      "disp:B",
+      "orange",
+      []
+    ],
+    [
+      "uno:5",
+      "disp:C",
+      "orange",
+      []
+    ],
+    [
+      "uno:4",
+      "disp:D",
+      "orange",
+      []
+    ],
+    [
+      "uno:3",
+      "disp:E",
+      "orange",
+      []
+    ],
+    [
+      "uno:2",
+      "disp:F",
+      "orange",
+      []
+    ],
+    [
+      "uno:1",
+      "disp:G",
+      "orange",
+      []
+    ],
+    [
+      "uno:0",
+      "disp:DP",
+      "orange",
+      []
+    ],
+    [
+      "uno:10",
+      "not1:IN",
+      "violet",
+      []
+    ],
+    [
+      "uno:11",
+      "not2:IN",
+      "violet",
+      []
+    ],
+    [
+      "uno:12",
+      "not3:IN",
+      "violet",
+      []
+    ],
+    [
+      "uno:13",
+      "not4:IN",
+      "violet",
+      []
+    ],
+    [
+      "not1:OUT",
+      "disp:DIG1",
+      "violet",
+      []
+    ],
+    [
+      "not2:OUT",
+      "disp:DIG2",
+      "violet",
+      []
+    ],
+    [
+      "not3:OUT",
+      "disp:DIG3",
+      "violet",
+      []
+    ],
+    [
+      "not4:OUT",
+      "disp:DIG4",
+      "violet",
+      []
+    ],
+    [
+      "bz:1",
+      "uno:GND.1",
+      "black",
+      []
+    ],
+    [
+      "ldr:VCC",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "ldr:GND",
+      "uno:GND.2",
+      "black",
+      []
+    ],
+    [
+      "ldr:SIG",
+      "uno:A2",
+      "yellow",
+      []
+    ],
+    [
+      "rtc:5V",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "rtc:GND",
+      "uno:GND.2",
+      "black",
+      []
+    ],
+    [
+      "rtc:SDA",
+      "uno:A4",
+      "blue",
+      []
+    ],
+    [
+      "rtc:SCL",
+      "uno:A5",
+      "green",
+      []
+    ],
+    [
+      "btn_left:1.l",
+      "panel:LEFT",
+      "gray",
+      []
+    ],
+    [
+      "btn_left:2.l",
+      "uno:GND.3",
+      "black",
+      []
+    ],
+    [
+      "btn_right:1.l",
+      "panel:RIGHT",
+      "gray",
+      []
+    ],
+    [
+      "btn_right:2.l",
+      "uno:GND.3",
+      "black",
+      []
+    ],
+    [
+      "btn_home:1.l",
+      "panel:HOME",
+      "gray",
+      []
+    ],
+    [
+      "btn_home:2.l",
+      "uno:GND.3",
+      "black",
+      []
+    ],
+    [
+      "btn_down:1.l",
+      "panel:DOWN",
+      "gray",
+      []
+    ],
+    [
+      "btn_down:2.l",
+      "uno:GND.3",
+      "black",
+      []
+    ],
+    [
+      "btn_up:1.l",
+      "panel:UP",
+      "gray",
+      []
+    ],
+    [
+      "btn_up:2.l",
+      "uno:GND.3",
+      "black",
+      []
+    ],
+    [
+      "panel:OUT",
+      "uno:A3",
+      "yellow",
+      []
+    ],
+    [
+      "uno:9",
+      "bz:2",
+      "red",
+      []
+    ],
+    [
+      "uno:8",
+      "$serialMonitor:RX",
+      "",
+      []
+    ]
+  ],
+  "dependencies": {},
+  "serialMonitor": {
+    "display": "never"
+  }
+}

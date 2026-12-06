@@ -1,0 +1,10 @@
+[wokwi]
+version = 1
+firmware = '.pio/build/uno/firmware.hex'
+elf = '.pio/build/uno/firmware.elf'
+
+# Emulates the resistor-ladder button panel (Wokwi can't simulate voltage dividers).
+# Source: wokwi/chips/analog-panel.c — rebuild with: wokwi-cli chip compile analog-panel.c -o analog-panel.chip.wasm
+[[chip]]
+name = 'analog-panel'
+binary = 'wokwi/chips/analog-panel.chip.wasm'

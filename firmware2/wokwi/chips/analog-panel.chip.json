@@ -1,0 +1,6 @@
+{
+  "name": "Analog Panel",
+  "author": "White LED Digital Clock",
+  "pins": ["HOME", "RIGHT", "LEFT", "DOWN", "UP", "", "", "OUT"],
+  "controls": []
+}
